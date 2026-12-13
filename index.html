@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINGUO — Жеке кабинет</title>
+<style>
+:root{--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e5eaf2;--bg:#f6f8fc}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;position:sticky;top:0}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px;color:var(--blue)}button,select,input{font:inherit}button{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;font-weight:700;cursor:pointer}button.secondary{background:#eef3ff;color:var(--blue)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+main{max-width:1050px;margin:36px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 8px 30px #1d35570a}
+.hidden{display:none!important}.center{text-align:center}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.field{display:grid;gap:7px;margin:14px 0}.field input,.field select{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;background:white}.choice{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:24px 0}.choice button{min-width:190px;padding:18px}.tag{display:inline-block;background:#eef3ff;color:var(--blue);padding:6px 10px;border-radius:30px;font-size:13px;font-weight:700}.stat{font-size:28px;font-weight:850;margin:8px 0}.bar{height:9px;background:#eaf0f8;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);width:0}.lesson{padding:16px;border:1px solid var(--line);border-radius:14px}.lesson h3{margin:0 0 8px}.days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:14px}.day{background:#f1f5fb;border-radius:9px;padding:10px 3px;text-align:center;font-size:12px}.day.done{background:#dbeafe;color:#1d4ed8;font-weight:800}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:600px){main{margin:20px auto}.panel{padding:20px}.days{grid-template-columns:repeat(4,1fr)}header{padding:13px 18px}}
+</style></head>
+<body>
+<header><div class="logo">LINGUO</div><div><select id="lang" aria-label="Language"><option value="kk">🇰🇿 Қазақша</option><option value="ru">🇷🇺 Русский</option></select> <button id="logout" class="ghost hidden">Шығу</button></div></header>
+<main>
+<section id="languageScreen" class="panel center">
+ <span class="tag">LINGUO • ENGLISH LEARNING</span><h1 id="welcome">Қош келдіңіз!</h1><p class="muted" id="choose">Платформаны пайдалану тілін таңдаңыз</p>
+ <div class="choice"><button onclick="chooseLang('kk')">🇰🇿 Қазақша</button><button class="secondary" onclick="chooseLang('ru')">🇷🇺 Русский</button></div>
+</section>
+<section id="authScreen" class="panel hidden" style="max-width:560px;margin:auto">
+ <div class="center"><span class="tag">LINGUO ACCOUNT</span><h1 id="authTitle">Жеке кабинет ашу</h1><p class="muted" id="authDesc">Оқу жоспарыңызды бастау үшін мәліметтерді енгізіңіз.</p></div>
+ <form id="profileForm">
+ <div class="field"><label id="nameLabel" for="name">Атыңыз</label><input id="name" required placeholder="Атыңызды енгізіңіз"></div>
+ <div class="field"><label id="emailLabel" for="email">Электрондық пошта</label><input id="email" type="email" required placeholder="name@example.com"></div>
+ <div class="field"><label id="levelLabel" for="level">Ағылшын деңгейіңіз</label><select id="level"><option value="A1">A1 — Beginner</option><option value="A2">A2 — Elementary</option><option value="B1">B1 — Intermediate</option><option value="B2">B2 — Upper-Intermediate</option><option value="C1">C1 — Advanced</option></select></div>
+ <div class="field"><label id="goalLabel" for="goal">Мақсатыңыз</label><select id="goal"><option value="General English">General English</option><option value="IELTS">IELTS</option><option value="SAT">SAT</option><option value="Travel English">Travel English</option><option value="Business English">Business English</option></select></div>
+ <button id="startBtn" type="submit" style="width:100%">Оқу жоспарын бастау</button>
+ </form><p class="muted center" style="font-size:12px;margin-top:16px" id="privacyNote">Демо-нұсқа: деректер осы браузерде ғана сақталады.</p>
+</section>
+<section id="dashboard" class="hidden">
+ <div class="topline" style="margin-bottom:18px"><div><span class="tag" id="dashTag">ЖЕКЕ КАБИНЕТ</span><h1 id="hello">Сәлем!</h1><p class="muted" id="subtitle">Сіздің 90 күндік оқу жолыңыз</p></div><button class="secondary" onclick="editProfile()" id="editBtn">Профильді өзгерту</button></div>
+ <div class="grid">
+  <div class="panel"><div class="muted" id="levelStatLabel">Деңгей</div><div class="stat" id="levelStat">A1</div><div class="muted" id="goalStat">Мақсат: General English</div></div>
+  <div class="panel"><div class="muted" id="dayStatLabel">Оқу күні</div><div class="stat"><span id="dayNumber">1</span>/90</div><div class="bar"><span id="progressBar"></span></div></div>
+  <div class="panel"><div class="muted" id="weekStatLabel">Апталық сөз мақсаты</div><div class="stat">100+</div><div class="muted" id="weekStatSub">Жаңа сөз және қайталау</div></div>
+ </div>
+ <div class="panel" style="margin-top:18px"><div class="topline"><h2 id="planTitle">90 күндік оқу жоспары</h2><span class="tag" id="phase">1-кезең • Негіз</span></div><p class="muted" id="planDesc">Алғашқы 30 күн: сөздік қор, негізгі грамматика және күнделікті сөйлеу.</p><div class="days" id="days"></div></div>
+ <div class="grid" style="margin-top:18px">
+  <div class="panel"><h2 id="todayTitle">Бүгінгі тапсырмалар</h2><div class="lesson"><h3 id="task1">📚 15 жаңа сөз</h3><p class="muted" id="task1d">Күнделікті тақырып бойынша сөздерді үйреніңіз.</p></div><div class="lesson" style="margin-top:10px"><h3 id="task2">✍️ Грамматика</h3><p class="muted" id="task2d">Present Simple тақырыбын қайталаңыз.</p></div><div class="lesson" style="margin-top:10px"><h3 id="task3">🎙️ Speaking — 5 минут</h3><p class="muted" id="task3d">Өзіңіз туралы ағылшынша айтып көріңіз.</p></div></div>
+  <div class="panel"><h2 id="quickTitle">Жылдам әрекет</h2><p class="muted" id="quickDesc">Оқуды жалғастыру үшін тапсырманы орындаңыз.</p><button style="width:100%" onclick="completeDay()" id="completeBtn">Бүгінгі күнді аяқтау ✓</button><p class="muted" id="completeMsg" style="font-size:13px"></p><button class="secondary" style="width:100%;margin-top:10px" onclick="openLearning()" id="learningBtn">Оқу орталығын ашу →</button><button class="ghost" style="width:100%;margin-top:10px" onclick="resetDemo()" id="resetBtn">Демо профилін тазалау</button></div>
+ </div>
+</section>
+
+<section id="learningCenter" class="hidden" style="margin-top:20px">
+ <div class="topline" style="margin-bottom:16px"><div><span class="tag">LINGUO LEARNING</span><h1 id="learnTitle">Оқу орталығы</h1><p class="muted" id="learnIntro">Сөз үйреніңіз, грамматиканы меңгеріңіз және біліміңізді тексеріңіз.</p></div><button class="ghost" onclick="backDashboard()" id="backBtn">← Кабинетке қайту</button></div>
+ <div class="grid">
+  <div class="panel"><h2>📚 <span id="vocabTitle">Сөздік</span></h2><p class="muted" id="vocabInfo">Апталық мақсат: 100 жаңа сөз. Бүгінгі шағын сабақтан бастаңыз.</p><div class="lesson"><span class="tag">WORD 01</span><h2 style="margin:10px 0">Improve</h2><p><b id="meaning">Мағынасы:</b> жақсарту</p><p class="muted">Example: I want to improve my English.</p></div><button style="width:100%;margin-top:12px" onclick="startVocab()" id="vocabBtn">Сөздерді қайталау</button></div>
+  <div class="panel"><h2>✍️ <span id="grammarTitle">Грамматика</span></h2><p class="muted" id="grammarInfo">Present Simple — күнделікті әдеттер мен тұрақты әрекеттер.</p><div class="lesson"><b>Formula</b><p> I / You / We / They + verb</p><p>He / She / It + verb + s</p><p class="muted">Example: She works every day.</p></div><button class="secondary" style="width:100%;margin-top:12px" onclick="showGrammar()" id="grammarBtn">Ережені оқу</button></div>
+  <div class="panel"><h2>🗂️ Тапсырмалар базасы / База заданий</h2><p class="muted">Жоспар: 1 000–2 000 тапсырма. Әр тапсырмада 20 сұрақтан. Әзірге демо-нұсқада 20 үлгі сұрақ бар.</p><div class="row" style="gap:10px;flex-wrap:wrap"><span class="tag">20 сұрақ / тапсырма</span><span class="tag">A1–C1</span><span class="tag">IELTS • SAT • Grammar • Vocabulary</span></div></div>
+  <div class="panel"><h2>🧠 <span id="testTitle">Кезеңдік тест</span></h2><p class="muted" id="testInfo">Бір сұраққа жауап беріңіз. Содан кейін келесі сұрақ ашылады.</p><div class="lesson" id="quizApp"><div class="row" style="justify-content:space-between;align-items:center"><b id="quizCounter">1 / 20</b><span class="muted" id="quizScore">Ұпай: 0</span></div><div style="height:8px;background:#e8eef8;border-radius:20px;margin:12px 0;overflow:hidden"><div id="quizProgress" style="height:100%;width:20%;background:#3978e8;border-radius:20px"></div></div><b id="question">Choose the correct sentence:</b><div class="field" id="quizChoices"></div><p id="testResult" class="muted" aria-live="polite"></p><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button id="quizPrev" class="ghost" onclick="prevQuizQuestion()" disabled>← Артқа</button><button id="quizNext" onclick="nextQuizQuestion()" disabled>Алға →</button></div><div id="quizFinished" class="hidden"><h3 id="quizFinalTitle"></h3><p id="quizFinalText"></p><button class="ghost" onclick="restartQuiz()" id="quizRestart">Қайта бастау</button></div></div></div>
+  <div class="panel"><h2>🎙️ <span id="speakingTitle">Speaking</span></h2><p class="muted" id="speakingInfo">Дауыстап жауап беріп жаттығыңыз.</p><div class="lesson"><b>Topic: Introduce yourself</b><p class="muted" id="speakingPrompt">Say your name, age, hobbies and why you learn English.</p></div><button class="secondary" style="width:100%;margin-top:12px" onclick="speakPrompt()" id="speakBtn">Сөйлеу тапсырмасын бастау</button><p id="speakStatus" class="muted"></p></div>
+ </div>
+ 
+<section class="panel" id="satHub" style="margin-top:16px">
+ <span class="tag">SAT PREPARATION</span>
+ <h2>SAT — Reading & Writing және Math</h2>
+ <p class="muted">SAT-қа арналған екі негізгі бағыттың жеке жаттығулары.</p>
+ <div class="grid">
+  <button class="secondary" onclick="openSATSkill('rw')">📚 Reading & Writing</button>
+  <button class="secondary" onclick="openSATSkill('math')">➗ Math</button>
+ </div>
+ <div class="lesson hidden" id="satSkillPanel" style="margin-top:14px">
+  <h3 id="satSkillTitle"></h3>
+  <p id="satSkillGoal" class="muted"></p>
+  <p id="satSkillTask"></p>
+  <p id="satSkillAnswer" class="muted"></p>
+ </div>
+</section>
+
+<div id="vocabQuiz" class="panel hidden" style="margin-top:16px"><h2 id="vocabQuestion">What does “Improve” mean?</h2><div class="choice"><button class="secondary" onclick="vocabAnswer(false)">Ұмыту</button><button onclick="vocabAnswer(true)">Жақсарту</button><button class="secondary" onclick="vocabAnswer(false)">Сату</button></div><p id="vocabResult" class="center"></p></div>
+ <div id="grammarExtra" class="panel hidden" style="margin-top:16px"><h2>Present Simple / Настоящее простое время</h2><p id="grammarExplain">Қазақша: Present Simple күнделікті әдеттерді, тұрақты әрекеттерді және жалпы фактілерді білдіреді.</p><p id="grammarExample" class="muted">Орысша: Present Simple используется для привычек, регулярных действий и фактов.</p><p><b>Examples:</b> I study every day. / He plays football.</p></div>
+</section>
+
+</main>
+<script>
+const T={
+ kk:{welcome:"Қош келдіңіз!",choose:"Платформаны пайдалану тілін таңдаңыз",auth:"Жеке кабинет ашу",desc:"Оқу жоспарыңызды бастау үшін мәліметтерді енгізіңіз.",name:"Атыңыз",email:"Электрондық пошта",level:"Ағылшын деңгейіңіз",goal:"Мақсатыңыз",start:"Оқу жоспарын бастау",privacy:"Демо-нұсқа: деректер осы браузерде ғана сақталады.",dash:"ЖЕКЕ КАБИНЕТ",hello:"Сәлем, ",subtitle:"Сіздің 90 күндік оқу жолыңыз",edit:"Профильді өзгерту",levelStat:"Деңгей",dayStat:"Оқу күні",goalPrefix:"Мақсат: ",week:"Апталық сөз мақсаты",weekSub:"Жаңа сөз және қайталау",plan:"90 күндік оқу жоспары",phase:"1-кезең • Негіз",planDesc:"Алғашқы 30 күн: сөздік қор, негізгі грамматика және күнделікті сөйлеу.",today:"Бүгінгі тапсырмалар",quick:"Жылдам әрекет",quickDesc:"Оқуды жалғастыру үшін тапсырманы орындаңыз.",complete:"Бүгінгі күнді аяқтау ✓",reset:"Демо профилін тазалау",logout:"Шығу",done:"Жарайсыз! Бүгінгі оқу күніңіз аяқталды.",task1:"📚 15 жаңа сөз",task1d:"Күнделікті тақырып бойынша сөздерді үйреніңіз.",task2:"✍️ Грамматика",task2d:"Present Simple тақырыбын қайталаңыз.",task3:"🎙️ Speaking — 5 минут",task3d:"Өзіңіз туралы ағылшынша айтып көріңіз.",chooseAgain:"Тілді таңдау",invalid:"Бұл күн орындалған немесе 90 күн аяқталды."},
+ ru:{welcome:"Добро пожаловать!",choose:"Выберите язык платформы",auth:"Создать личный кабинет",desc:"Заполните данные, чтобы начать свой учебный план.",name:"Ваше имя",email:"Электронная почта",level:"Ваш уровень английского",goal:"Ваша цель",start:"Начать учебный план",privacy:"Демо-версия: данные хранятся только в этом браузере.",dash:"ЛИЧНЫЙ КАБИНЕТ",hello:"Здравствуйте, ",subtitle:"Ваш 90-дневный путь обучения",edit:"Изменить профиль",levelStat:"Уровень",dayStat:"Учебный день",goalPrefix:"Цель: ",week:"Недельная цель по словам",weekSub:"Новые слова и повторение",plan:"90-дневный учебный план",phase:"Этап 1 • Основа",planDesc:"Первые 30 дней: словарный запас, базовая грамматика и повседневная речь.",today:"Задания на сегодня",quick:"Быстрые действия",quickDesc:"Выполните задания, чтобы продолжить обучение.",complete:"Завершить сегодняшний день ✓",reset:"Очистить демо-профиль",logout:"Выйти",done:"Отлично! Учебный день завершён.",task1:"📚 15 новых слов",task1d:"Изучите слова по повседневной теме.",task2:"✍️ Грамматика",task2d:"Повторите тему Present Simple.",task3:"🎙️ Speaking — 5 минут",task3d:"Попробуйте рассказать о себе на английском.",chooseAgain:"Выбрать язык",invalid:"Этот день уже выполнен или 90 дней завершены."}
+};
+let lang=localStorage.getItem("linguoLang")||"";
+let profile=JSON.parse(localStorage.getItem("linguoProfile")||"null");
+function tr(k){return T[lang||"kk"][k]}
+function chooseLang(l){lang=l;localStorage.setItem("linguoLang",l);render()}
+function show(id){["languageScreen","authScreen","dashboard"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function render(){
+ document.documentElement.lang=lang||"kk";document.getElementById("lang").value=lang||"kk";
+ document.getElementById("welcome").textContent=tr("welcome");document.getElementById("choose").textContent=tr("choose");
+ document.getElementById("lang").setAttribute("aria-label",lang==="ru"?"Язык":"Тіл");
+ ["authTitle","authDesc","nameLabel","emailLabel","levelLabel","goalLabel","startBtn","privacyNote"].forEach((id,i)=>{let k=["auth","desc","name","email","level","goal","start","privacy"][i];document.getElementById(id).textContent=tr(k)});
+ document.getElementById("logout").classList.toggle("hidden",!profile);
+ if(!lang){show("languageScreen");return}
+ if(!profile){show("authScreen");applyGlobalTranslations();return}
+ show("dashboard");drawDashboard();applyGlobalTranslations();
+}
+function drawDashboard(){
+ const p=profile;document.getElementById("dashTag").textContent=tr("dash");document.getElementById("hello").textContent=tr("hello")+p.name+"!";
+ document.getElementById("subtitle").textContent=tr("subtitle");document.getElementById("editBtn").textContent=tr("edit");
+ document.getElementById("levelStatLabel").textContent=tr("levelStat");document.getElementById("levelStat").textContent=p.level;document.getElementById("goalStat").textContent=tr("goalPrefix")+p.goal;
+ document.getElementById("dayStatLabel").textContent=tr("dayStat");document.getElementById("dayNumber").textContent=Math.min(p.day,90);document.getElementById("progressBar").style.width=(Math.min(p.day-1,90)/90*100)+"%";
+ document.getElementById("weekStatLabel").textContent=tr("week");document.getElementById("weekStatSub").textContent=tr("weekSub");
+ document.getElementById("planTitle").textContent=tr("plan");document.getElementById("phase").textContent=p.day<=30?tr("phase"):p.day<=60?(lang==="kk"?"2-кезең • Даму":"Этап 2 • Развитие"):(lang==="kk"?"3-кезең • Еркіндік":"Этап 3 • Свободное общение");
+ document.getElementById("planDesc").textContent=p.day<=30?tr("planDesc"):(p.day<=60?(lang==="kk"?"31–60 күн: тыңдалым, оқылым және сөйлеу дағдыларын дамыту.":"Дни 31–60: развитие аудирования, чтения и разговорных навыков."):(lang==="kk"?"61–90 күн: білімді бекіту және мақсатты емтиханға дайындық.":"Дни 61–90: закрепление знаний и подготовка к выбранной цели."));
+ document.getElementById("todayTitle").textContent=tr("today");["task1","task1d","task2","task2d","task3","task3d"].forEach(id=>document.getElementById(id).textContent=tr(id));
+ document.getElementById("quickTitle").textContent=tr("quick");document.getElementById("quickDesc").textContent=tr("quickDesc");document.getElementById("completeBtn").textContent=tr("complete");document.getElementById("resetBtn").textContent=tr("reset");document.getElementById("logout").textContent=tr("logout");
+ let days=document.getElementById("days");days.innerHTML="";for(let i=1;i<=90;i++){let d=document.createElement("div");d.className="day"+(i<p.day?" done":"");d.textContent=i;days.appendChild(d)}
+}
+document.getElementById("lang").addEventListener("change",e=>chooseLang(e.target.value));
+document.getElementById("profileForm").addEventListener("submit",e=>{e.preventDefault();profile={name:document.getElementById("name").value.trim(),email:document.getElementById("email").value.trim(),level:document.getElementById("level").value,goal:document.getElementById("goal").value,day:1};localStorage.setItem("linguoProfile",JSON.stringify(profile));render()});
+document.getElementById("logout").addEventListener("click",()=>{profile=null;localStorage.removeItem("linguoProfile");render()});
+function editProfile(){document.getElementById("name").value=profile.name;document.getElementById("email").value=profile.email;document.getElementById("level").value=profile.level;document.getElementById("goal").value=profile.goal;show("authScreen")}
+function completeDay(){if(profile.day>=90){document.getElementById("completeMsg").textContent=tr("invalid");return}profile.day++;localStorage.setItem("linguoProfile",JSON.stringify(profile));drawDashboard();document.getElementById("completeMsg").textContent=tr("done")}
+function resetDemo(){if(confirm(lang==="kk"?"Профильді тазалаймыз ба?":"Очистить профиль?")){profile=null;localStorage.removeItem("linguoProfile");render()}}
+render();
+
+
+function applyGlobalTranslations(){
+ const ru=lang==="ru";
+ document.title=ru?"LINGUO — Личный кабинет":"LINGUO — Жеке кабинет";
+ const set=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt};
+ // Profile form options and placeholders
+ const level=document.getElementById("level"), goal=document.getElementById("goal");
+ if(level){[...level.options].forEach((o,i)=>o.textContent=(ru?["A1 — Начальный","A2 — Элементарный","B1 — Средний","B2 — Выше среднего","C1 — Продвинутый"][i]:["A1 — Бастапқы","A2 — Қарапайым","B1 — Орта","B2 — Ортадан жоғары","C1 — Жоғары"][i]))}
+ if(goal){[...goal.options].forEach((o,i)=>o.textContent=(ru?["Общий английский","IELTS","SAT","Английский для путешествий","Деловой английский"][i]:["Жалпы ағылшын тілі","IELTS","SAT","Саяхатқа арналған ағылшын","Іскерлік ағылшын"][i]))}
+ const name=document.getElementById("name"),email=document.getElementById("email");
+ if(name)name.placeholder=ru?"Введите ваше имя":"Атыңызды енгізіңіз";
+ if(email)email.placeholder=ru?"name@example.com":"name@example.com";
+ // Header and dashboard buttons
+ const logout=document.getElementById("logout");if(logout&&profile)logout.textContent=tr("logout");
+ const learningBtn=document.getElementById("learningBtn");if(learningBtn)learningBtn.textContent=ru?"Открыть учебный центр →":"Оқу орталығын ашу →";
+ const reset=document.getElementById("resetBtn");if(reset)reset.textContent=tr("reset");
+ // Learning center details, including quiz choices
+ const vocabQuiz=document.getElementById("vocabQuestion");if(vocabQuiz)vocabQuiz.textContent=ru?"Что означает слово “Improve”?":"“Improve” сөзінің мағынасы қандай?";
+ const quiz=document.querySelectorAll("#vocabQuiz .choice button");
+ if(quiz.length===3){quiz[0].textContent=ru?"Забыть":"Ұмыту";quiz[1].textContent=ru?"Улучшать":"Жақсарту";quiz[2].textContent=ru?"Продавать":"Сату"}
+ const testChoices=document.querySelectorAll("#learningCenter .lesson .field button");
+ if(testChoices.length===3){testChoices[0].textContent=ru?"She go to school.":"She go to school.";testChoices[1].textContent=ru?"She goes to school.":"She goes to school.";testChoices[2].textContent=ru?"She going to school.":"She going to school."}
+ const speakTopic=document.querySelector("#learningCenter .lesson b");
+ if(speakTopic)speakTopic.textContent=ru?"Тема: Представьтесь":"Тақырып: Өзіңізді таныстырыңыз";
+ const speakBtn=document.getElementById("speakBtn");if(speakBtn)speakBtn.textContent=ru?"Начать разговорное задание":"Сөйлеу тапсырмасын бастау";
+ const grammarExtra=document.querySelector("#grammarExtra h2");if(grammarExtra)grammarExtra.textContent=ru?"Present Simple — настоящее простое время":"Present Simple — осы шақ";
+ const grammarExample=document.querySelector("#grammarExtra p:last-child");if(grammarExample)grammarExample.textContent=ru?"Примеры: I study every day. / He plays football.":"Мысалдар: I study every day. / He plays football.";
+ const vocabInfo=document.getElementById("vocabInfo");if(vocabInfo)vocabInfo.textContent=ru?"Недельная цель: 100 новых слов. Начните с короткого урока.":"Апталық мақсат: 100 жаңа сөз. Бүгінгі шағын сабақтан бастаңыз.";
+ const speakingInfo=document.getElementById("speakingInfo");if(speakingInfo)speakingInfo.textContent=ru?"Тренируйтесь отвечать вслух.":"Дауыстап жауап беріп жаттығыңыз.";
+ const testInfo=document.getElementById("testInfo");if(testInfo)testInfo.textContent=ru?"Выберите правильный ответ.":"Дұрыс жауапты таңдаңыз.";
+ const privacy=document.getElementById("privacyNote");if(privacy)privacy.textContent=tr("privacy");
+}
+
+function openLearning(){
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("learningCenter").classList.remove("hidden");
+ applyGlobalTranslations();
+ const ru=lang==="ru";
+ const pairs={learnTitle:ru?"Учебный центр":"Оқу орталығы",learnIntro:ru?"Учите слова, изучайте грамматику и проверяйте знания.":"Сөз үйреніңіз, грамматиканы меңгеріңіз және біліміңізді тексеріңіз.",backBtn:ru?"← В кабинет":"← Кабинетке қайту",vocabTitle:ru?"Словарь":"Сөздік",vocabInfo:ru?"Недельная цель: 100 новых слов. Начните с короткого урока.":"Апталық мақсат: 100 жаңа сөз. Бүгінгі шағын сабақтан бастаңыз.",meaning:ru?"Значение:":"Мағынасы:",vocabBtn:ru?"Повторить слова":"Сөздерді қайталау",grammarTitle:ru?"Грамматика":"Грамматика",grammarInfo:ru?"Present Simple — привычки и регулярные действия.":"Present Simple — күнделікті әдеттер мен тұрақты әрекеттер.",grammarBtn:ru?"Изучить правило":"Ережені оқу",testTitle:ru?"Тест с переходом по вопросам":"Кезеңдік тест",testInfo:ru?"Ответьте на вопрос, чтобы перейти к следующему.":"Бір сұраққа жауап беріп, келесісіне өтіңіз.",speakingTitle:ru?"Разговорная практика":"Speaking",speakingInfo:ru?"Тренируйтесь отвечать вслух.":"Дауыстап жауап беріп жаттығыңыз.",speakingPrompt:ru?"Назовите своё имя, возраст, увлечения и объясните, зачем учите английский.":"Say your name, age, hobbies and why you learn English.",speakBtn:ru?"Начать задание":"Сөйлеу тапсырмасын бастау"};
+ Object.entries(pairs).forEach(([id,v])=>{let e=document.getElementById(id);if(e)e.textContent=v});
+ restartQuiz();
+}
+function backDashboard(){document.getElementById("learningCenter").classList.add("hidden");document.getElementById("dashboard").classList.remove("hidden")}
+function startVocab(){document.getElementById("vocabQuiz").classList.remove("hidden");document.getElementById("vocabResult").textContent=""}
+function vocabAnswer(ok){document.getElementById("vocabResult").textContent=ok?(lang==="ru"?"Верно! Improve — улучшать.":"Дұрыс! Improve — жақсарту."):(lang==="ru"?"Попробуйте ещё раз.":"Қайта көріңіз.")}
+function showGrammar(){document.getElementById("grammarExtra").classList.toggle("hidden");let ru=lang==="ru";document.getElementById("grammarExplain").textContent=ru?"Present Simple используется для привычек, регулярных действий и общих фактов.":"Present Simple күнделікті әдеттерді, тұрақты әрекеттерді және жалпы фактілерді білдіреді.";document.getElementById("grammarExample").textContent=ru?"Формула: I/you/we/they + глагол; he/she/it + глагол с -s.":"Формула: I/you/we/they + етістік; he/she/it + етістікке -s жалғанады."}
+const quizQuestions = [
+ {q:"Choose the correct sentence:", a:["She go to school.","She goes to school.","She going to school."], correct:1, explainKz:"She/he/it болғанда Present Simple етістігіне -s жалғанады.", explainRu:"С he/he/it в Present Simple к глаголу добавляется -s."},
+ {q:"What is the meaning of “Improve”?", a:["Ұмыту / Забывать","Жақсарту / Улучшать","Сату / Продавать"], correct:1, explainKz:"Improve — жақсарту, жетілдіру.", explainRu:"Improve — улучшать, совершенствовать."},
+ {q:"Choose the past form of “go”:", a:["Goed","Gone","Went"], correct:2, explainKz:"Go етістігінің Past Simple формасы — went.", explainRu:"Форма Past Simple глагола go — went."},
+ {q:"Complete: I ___ English every day.", a:["study","studies","studying"], correct:0, explainKz:"I есімдігімен study қолданылады.", explainRu:"С местоимением I используется study."},
+ {q:"Choose the correct question:", a:["Where you live?","Where do you live?","Where does you live?"], correct:1, explainKz:"You есімдігімен сұрақта do көмекші етістігі қолданылады.", explainRu:"В вопросе с you используется вспомогательный глагол do."},
+ {q:"What is the opposite of ‘easy’?",a:["Difficult","Early","Empty"],correct:0,explainKz:"Easy — оңай, difficult — қиын.",explainRu:"Easy — лёгкий, difficult — сложный."},
+ {q:"Choose the plural of ‘child’:",a:["Childs","Children","Childes"],correct:1,explainKz:"Child сөзінің көпше түрі — children.",explainRu:"Множественное число child — children."},
+ {q:"Complete: She ___ coffee in the morning.",a:["drink","drinks","drinking"],correct:1,explainKz:"She болғанда етістікке -s жалғанады.",explainRu:"С she к глаголу добавляется -s."},
+ {q:"What does ‘borrow’ mean?",a:["Қарызға алу","Сату","Жоғалту"],correct:0,explainKz:"Borrow — уақытша қарызға алу.",explainRu:"Borrow — брать на время."},
+ {q:"Choose the past form of ‘see’:",a:["Seed","Saw","Seen"],correct:1,explainKz:"See етістігінің Past Simple формасы — saw.",explainRu:"Форма Past Simple глагола see — saw."},
+ {q:"Complete: They ___ playing now.",a:["is","am","are"],correct:2,explainKz:"They есімдігімен are қолданылады.",explainRu:"С they используется are."},
+ {q:"Which word is a noun?",a:["Beautiful","Happiness","Quickly"],correct:1,explainKz:"Happiness — зат есім.",explainRu:"Happiness — существительное."},
+ {q:"Choose the correct article: ___ apple",a:["A","An","The"],correct:1,explainKz:"Дауысты дыбыстан басталған apple алдында an қолданылады.",explainRu:"Перед apple используется an."},
+ {q:"What is the meaning of ‘careful’?",a:["Мұқият","Қымбат","Шулы"],correct:0,explainKz:"Careful — мұқият, сақ.",explainRu:"Careful — внимательный, осторожный."},
+ {q:"Complete: We ___ to the park yesterday.",a:["go","went","gone"],correct:1,explainKz:"Yesterday өткен шақты білдіреді: went.",explainRu:"Yesterday указывает на прошлое: went."},
+ {q:"Choose the correct comparative:",a:["More tall","Taller","Tallest"],correct:1,explainKz:"Қысқа сын есімге -er жалғанады: taller.",explainRu:"К короткому прилагательному добавляется -er: taller."},
+ {q:"Which is a synonym of ‘begin’?",a:["Start","Finish","Forget"],correct:0,explainKz:"Begin және start — бастау.",explainRu:"Begin и start означают начинать."},
+ {q:"Complete: There ___ two books on the desk.",a:["is","are","am"],correct:1,explainKz:"Көпше затпен there are қолданылады.",explainRu:"С множественным числом используется there are."},
+ {q:"Choose the correct spelling:",a:["Becaus","Because","Beacause"],correct:1,explainKz:"Дұрыс жазылуы — because.",explainRu:"Правильное написание — because."}
+];
+let quizIndex=0, quizPoints=0, quizAnswered=false;
+let quizAnswers = {};
+function quizText(kz,ru){return lang==="ru"?ru:kz}
+function renderQuiz(){
+ const q=quizQuestions[quizIndex];
+ const saved=quizAnswers[quizIndex]; quizAnswered=!!saved;
+ document.getElementById("quizCounter").textContent=(quizIndex+1)+" / "+quizQuestions.length;
+ document.getElementById("quizScore").textContent=quizText("Ұпай: ","Счёт: ")+quizPoints;
+ document.getElementById("quizProgress").style.width=((quizIndex+1)/quizQuestions.length*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ const choices=document.getElementById("quizChoices"); choices.innerHTML="";
+ q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="ghost";b.textContent=answer;if(saved){b.disabled=true;if(i===q.correct)b.style.border="2px solid #22a06b";else if(i===saved.choice)b.style.border="2px solid #dc5555"}else{b.onclick=()=>answerQuiz(i)}choices.appendChild(b)});
+ const prev=document.getElementById("quizPrev"); if(prev)prev.disabled=quizIndex===0;
+ const next=document.getElementById("quizNext");next.disabled=!saved;next.classList.remove("hidden");next.textContent=quizIndex===quizQuestions.length-1?quizText("Аяқтау ✓","Завершить ✓"):quizText("Алға →","Вперёд →");
+ document.getElementById("testResult").textContent=saved?((saved.correct?quizText("Дұрыс! ","Верно! "):quizText("Қате. Дұрыс жауап: ","Неверно. Правильный ответ: "))+q.a[q.correct]+" "+(lang==="ru"?q.explainRu:q.explainKz)):"";
+ document.getElementById("quizFinished").classList.add("hidden");
+}
+function answerQuiz(n){
+ if(quizAnswers[quizIndex])return;
+ const q=quizQuestions[quizIndex], correct=n===q.correct;
+ quizAnswers[quizIndex]={choice:n,correct}; if(correct)quizPoints++;
+ renderQuiz();
+}
+function prevQuizQuestion(){if(quizIndex>0){quizIndex--;renderQuiz()}}
+function nextQuizQuestion(){
+ if(!quizAnswers[quizIndex])return;
+ if(quizIndex<quizQuestions.length-1){quizIndex++;renderQuiz();return}
+ const pct=Math.round(quizPoints/quizQuestions.length*100);
+ document.getElementById("quizChoices").innerHTML="";
+ document.getElementById("question").textContent="";
+ document.getElementById("testResult").textContent="";
+ document.getElementById("quizPrev").classList.add("hidden");
+ document.getElementById("quizNext").classList.add("hidden");
+ document.getElementById("quizFinished").classList.remove("hidden");
+ document.getElementById("quizFinalTitle").textContent=quizText("Тест аяқталды!","Тест завершён!");
+ document.getElementById("quizFinalText").textContent=quizText("Нәтиже: ","Результат: ")+quizPoints+"/"+quizQuestions.length+" ("+pct+"%).";
+}
+function restartQuiz(){quizIndex=0;quizPoints=0;quizAnswers={};document.getElementById("quizPrev").classList.remove("hidden");document.getElementById("quizNext").classList.remove("hidden");renderQuiz()}
+
+const satSkillData={
+ rw:{
+  titleKz:"📚 SAT Reading & Writing",titleRu:"📚 SAT Reading & Writing",
+  goalKz:"Мақсат: мәтінді талдау, грамматика, сөз мағынасы және мәтінді редакциялау.",
+  goalRu:"Цель: анализ текста, грамматика, значение слов и редактирование текста.",
+  taskKz:"Сұрақ: Choose the best transition: “The experiment was expensive. ___, it provided valuable data.” A) However B) Therefore C) For example D) Similarly",
+  taskRu:"Вопрос: Choose the best transition: “The experiment was expensive. ___, it provided valuable data.” A) However B) Therefore C) For example D) Similarly",
+  answerKz:"Дұрыс жауап: A) However. Түсіндірме: екі сөйлем арасында қарама-қарсылық бар.",
+  answerRu:"Правильный ответ: A) However. Объяснение: между предложениями есть противопоставление."
+ },
+ math:{
+  titleKz:"➗ SAT Math",titleRu:"➗ SAT Math",
+  goalKz:"Мақсат: алгебра, теңдеулер, функциялар, геометрия және деректерді талдау.",
+  goalRu:"Цель: алгебра, уравнения, функции, геометрия и анализ данных.",
+  taskKz:"Сұрақ: Егер 3x + 5 = 20 болса, x нешеге тең? A) 3 B) 5 C) 7 D) 15",
+  taskRu:"Вопрос: Если 3x + 5 = 20, чему равно x? A) 3 B) 5 C) 7 D) 15",
+  answerKz:"Дұрыс жауап: B) 5. Шешуі: 3x = 15, сондықтан x = 5.",
+  answerRu:"Правильный ответ: B) 5. Решение: 3x = 15, значит x = 5."
+ }
+};
+function openSATSkill(skill){
+ const d=satSkillData[skill];if(!d)return;
+ const ru=lang==="ru";
+ document.getElementById("satSkillTitle").textContent=ru?d.titleRu:d.titleKz;
+ document.getElementById("satSkillGoal").textContent=ru?d.goalRu:d.goalKz;
+ document.getElementById("satSkillTask").textContent=ru?d.taskRu:d.taskKz;
+ document.getElementById("satSkillAnswer").textContent=ru?d.answerRu:d.answerKz;
+ document.getElementById("satSkillPanel").classList.remove("hidden");
+}
+
+function answerTest(n){answerQuiz(n)}
+function speakPrompt(){let msg=lang==="ru"?"Speak for one minute: introduce yourself in English.":"Бір минут бойы ағылшынша өзіңізді таныстырыңыз.";document.getElementById("speakStatus").textContent=msg;if("speechSynthesis" in window){let u=new SpeechSynthesisUtterance("Introduce yourself in English.");u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}}
+
+</script></body></html>
